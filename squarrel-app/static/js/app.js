@@ -465,6 +465,7 @@
   function closeMobileDrawer() {
     $("leftSidebar").classList.remove("mobile-open");
     $("sidebarBackdrop").classList.add("hidden");
+    document.body.classList.remove("drawer-open");
   }
 
   // ── Modal Management ────────────────────────────────────────────────────
@@ -796,6 +797,7 @@
     $("mobileMenuBtn").addEventListener("click", () => {
       $("leftSidebar").classList.add("mobile-open");
       $("sidebarBackdrop").classList.remove("hidden");
+      document.body.classList.add("drawer-open");
       setMenuExpanded(true);
     });
     $("sidebarBackdrop").addEventListener("click", closeMobileDrawer);
@@ -830,7 +832,10 @@
       ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.add("hidden"); });
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.querySelectorAll(".modal-overlay:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-overlay:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+        closeMobileDrawer();
+      }
     });
 
     // BET buttons & quick bid chips
