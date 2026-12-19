@@ -1579,10 +1579,22 @@ body.compact-mode .game-stage { padding: 8px 10px; }
   body.drawer-open { overflow: hidden; }
 
   .auth-card {
-    grid-template-columns: 1fr;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     padding: 22px 18px;
     gap: 10px;
   }
+  .auth-card > *, .auth-form-pane, .auth-form { min-width: 0; width: 100%; }
+  .auth-form-pane { padding: 8px 0; }
+  .input-combo, .pill-input-wrap, .mode-toggle-row { width: 100%; min-width: 0; }
+  .mode-toggle-row { gap: 8px; }
+  .mode-pill { flex: 1 1 0; min-width: 0; padding-right: 10px; padding-left: 10px; }
+  .pill-input { min-width: 0; }
+  .auth-submit-btn { width: min(100%, 260px); min-width: 0; }
+  .auth-switch-text, .auth-forgot-text { overflow-wrap: anywhere; }
+  .demo-login-bar { min-width: 0; }
+  .demo-fill-btn { max-width: 100%; white-space: normal; line-height: 1.35; }
   .hero-squirrel { width: 155px; }
   .brand-wordmark { font-size: 2.6rem; }
 
@@ -1721,7 +1733,12 @@ body.compact-mode .game-stage { padding: 8px 10px; }
 }
 
 @media (max-width: 420px) {
-  .auth-screen { min-height: 100svh; min-height: 100dvh; padding: 12px 10px; }
+  .auth-screen {
+    min-height: 100svh;
+    min-height: 100dvh;
+    align-items: flex-start;
+    padding: 12px 10px;
+  }
   .auth-card { padding: 18px 14px; border-radius: 22px; }
   .auth-hero { padding: 4px; }
   .hero-squirrel { width: 118px; }
