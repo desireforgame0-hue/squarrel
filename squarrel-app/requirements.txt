@@ -1,0 +1,4 @@
+# SQUARREL runs purely on Python 3 standard library (no pip packages required!).
+# Recommended runtime: Python 3.10+ (tested on Python 3.13.5)
+# Optional dev dependency if you want to re-run image processing:
+# pillow>=10.0

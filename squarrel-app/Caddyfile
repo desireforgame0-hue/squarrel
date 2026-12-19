@@ -1,0 +1,9 @@
+# Replace your-domain.example with your actual domain to auto-provision Let's Encrypt HTTPS.
+# Launch with: docker compose --profile https up -d
+your-domain.example {
+  encode zstd gzip
+  reverse_proxy squarrel:8080 {
+    header_up X-Forwarded-Proto {scheme}
+    header_up X-Forwarded-For {remote_host}
+  }
+}

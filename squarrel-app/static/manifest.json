@@ -1,0 +1,22 @@
+{
+  "name": "SQUARREL — 5X / 20X Live Number Arena",
+  "short_name": "SQUARREL",
+  "description": "Interactive Android & Windows game arena with live 5X and 20X boards, SQLite ledger, and Telegram TON payment routing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e53935",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

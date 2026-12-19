@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#e53935" />
+  <title>SQUARREL — Live 5X / 20X Number Arena</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="theme-classic">
+  <!-- Platform Compatibility Gate (Android & Windows only) -->
+  <div id="platformGate" class="platform-gate hidden" role="dialog" aria-modal="true">
+    <div class="platform-card">
+      <img src="/assets/squirrel-hero.png" alt="SQUARREL" class="platform-mascot" />
+      <h1 class="brand-wordmark small">SQUARREL</h1>
+      <h2>Android &amp; Windows Exclusive</h2>
+      <p id="platformGateMsg">
+        This interactive app is built and tuned exclusively for <strong>Android</strong> and <strong>Windows</strong> devices.
+      </p>
+      <div class="platform-badges">
+        <span class="os-pill">🤖 Android Chrome / App</span>
+        <span class="os-pill">🪟 Windows Edge / Chrome</span>
+      </div>
+      <p class="platform-sub">Detected device: <strong id="detectedOsLabel">Unsupported</strong></p>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Round Reveal Overlay Banner -->
+  <div id="revealBanner" class="reveal-banner hidden">
+    <div class="reveal-inner">
+      <span class="reveal-kicker" id="revealPeriodText">PERIOD 0000000000</span>
+      <div class="reveal-ball-row">
+        <div id="revealBall" class="reveal-ball ball-red">01</div>
+        <div class="reveal-meta">
+          <div id="revealTitle" class="reveal-title">Winning Number Opened!</div>
+          <div id="revealSub" class="reveal-sub">Least-selected number resolved</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- VIEW 1 & 2: AUTH PAGES (Sign Up & Log In — Matching PDF Top Row)       -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <section id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <!-- Left Hero Brand Side -->
+      <div class="auth-hero">
+        <div class="hero-glow"></div>
+        <img src="/assets/squirrel-hero.png" alt="SQUARREL Mascot" class="hero-squirrel" />
+        <h1 class="brand-wordmark">SQUARREL</h1>
+        <p class="hero-tagline">Pick your lucky acorn • 5X &amp; 20X Live Rounds</p>
+        <div class="hero-chips">
+          <span class="hero-chip">⚡ 30s Live Rounds</span>
+          <span class="hero-chip">💎 TON / Telegram Pay</span>
+          <span class="hero-chip">📱 Android &amp; Windows</span>
+        </div>
+      </div>
+
+      <!-- Right Form Side -->
+      <div class="auth-form-pane">
+        <!-- SIGN UP VIEW (PDF Top-Left) -->
+        <form id="signupForm" class="auth-form" autocomplete="on" novalidate>
+          <div class="input-combo">
+            <div id="signupPrefixBox" class="prefix-box">+91</div>
+            <input id="signupContact" type="tel" class="combo-input" placeholder="TYPE" autocomplete="tel" required />
+            <span id="signupBadge" class="status-flag" title="Phone (+91)"></span>
+          </div>
+
+          <div class="mode-toggle-row">
+            <button type="button" class="mode-pill active" data-form="signup" data-mode="phone" data-i18n="phone">Phone</button>
+            <span class="mode-or" data-i18n="or">or</span>
+            <button type="button" class="mode-pill" data-form="signup" data-mode="email" data-i18n="email">Email</button>
+          </div>
+
+          <div class="pill-input-wrap">
+            <input id="signupPassword" type="password" class="pill-input" placeholder="Password" data-i18n-placeholder="password" autocomplete="new-password" required />
+            <button type="button" class="eye-btn" data-target="signupPassword" aria-label="Toggle password">👁</button>
+          </div>
+
+          <div class="pill-input-wrap">
+            <input id="signupCode" type="text" class="pill-input" placeholder="Sign in Code" data-i18n-placeholder="signin_code" />
+            <span class="input-hint-badge" title="Try SQUARREL2026 for bonus credits!">BONUS</span>
+          </div>
+
+          <button type="submit" id="signupSubmitBtn" class="auth-submit-btn" data-i18n="signup">Sign Up</button>
+
+          <p class="auth-switch-text">
+            <span data-i18n="already_account">If already having account?</span>
+            <button type="button" id="goToLoginBtn" class="link-btn" data-i18n="login">Log in</button>
+          </p>
+        </form>
+
+        <!-- LOG IN VIEW (PDF Top-Right) -->
+        <form id="loginForm" class="auth-form hidden" autocomplete="on" novalidate>
+          <div class="input-combo">
+            <div id="loginPrefixBox" class="prefix-box">+91</div>
+            <input id="loginContact" type="tel" class="combo-input" placeholder="TYPE" autocomplete="username" required />
+            <span id="loginBadge" class="status-flag" title="Phone (+91)"></span>
+          </div>
+
+          <div class="mode-toggle-row">
+            <button type="button" class="mode-pill active" data-form="login" data-mode="phone" data-i18n="phone">Phone</button>
+            <span class="mode-or" data-i18n="or">or</span>
+            <button type="button" class="mode-pill" data-form="login" data-mode="email" data-i18n="email">Email</button>
+          </div>
+
+          <div class="pill-input-wrap">
+            <input id="loginPassword" type="password" class="pill-input" placeholder="Password" data-i18n-placeholder="password" autocomplete="current-password" required />
+            <button type="button" class="eye-btn" data-target="loginPassword" aria-label="Toggle password">👁</button>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="auth-submit-btn" data-i18n="login">Log in</button>
+
+          <p class="auth-switch-text">
+            <span data-i18n="no_account">Not having account?</span>
+            <button type="button" id="goToSignupBtn" class="link-btn" data-i18n="signup">Sign up</button>
+          </p>
+          <p class="auth-forgot-text">
+            <button type="button" id="forgotPasswordBtn" class="link-btn subtle" data-i18n="forget_password">Forget Password</button>
+          </p>
+
+          <div class="demo-login-bar">
+            <button type="button" id="fillDemoBtn" class="demo-fill-btn">⚡ Quick Demo Login (9999999999)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- VIEW 3 & 4: MAIN GAME DASHBOARD (Collapsed & Expanded Menu)            -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <section id="dashboardScreen" class="dashboard-screen hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Top Arena Grid (Left Sidebar + Center Game Stage + Right LIVE Column) -->
+    <div class="arena-top-grid">
+      <!-- LEFT SIDEBAR (Profile Card + Collapsible 9-item Menu) -->
+      <aside id="leftSidebar" class="left-sidebar">
+        <div class="profile-card">
+          <div class="profile-top-row">
+            <div id="sidebarAvatar" class="profile-avatar" title="Edit Profile">🐿️</div>
+            <div class="profile-identity">
+              <div id="sidebarUsername" class="profile-name">User Name</div>
+              <div id="sidebarAccountId" class="profile-id">Account ID</div>
+            </div>
+          </div>
+          <div class="profile-mid-row">
+            <button type="button" id="editProfileBtn" class="profile-chip-btn" data-i18n="edit_profile">Edit Profile</button>
+            <button type="button" id="openWalletBalBtn" class="profile-chip-btn balance-chip" title="Click to Deposit / Telegram TON">
+              <span data-i18n="bal">Bal.</span> <strong id="sidebarBalance">012345</strong>
+            </button>
+          </div>
+          <div class="profile-bottom-row">
+            <button type="button" id="signOutBtn" class="signout-btn" data-i18n="sign_out">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Menu Collapse / Expand Bar (matches PDF chevron / minus bar) -->
+        <button type="button" id="menuToggleBtn" class="menu-toggle-bar" aria-expanded="false" aria-controls="sidebarMenuList" title="Toggle Menu">
+          <span id="menuToggleIcon" class="menu-toggle-icon">⌄</span>
+        </button>
+
+        <!-- All 9 Expandable Sidebar Menu Items (PDF Bottom-Right) -->
+        <nav id="sidebarMenuList" class="sidebar-menu-list collapsed" aria-label="Main Menu">
+          <button type="button" class="menu-item-btn" data-modal="customizationModal">
+            <span class="menu-ico">🎨</span><span data-i18n="menu_customization">Customization</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="accountInfoModal">
+            <span class="menu-ico">👤</span><span data-i18n="menu_account_info">Account Info</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="languageModal">
+            <span class="menu-ico">🌐</span><span data-i18n="menu_language">Language</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="updatesModal">
+            <span class="menu-ico">📰</span><span data-i18n="menu_updates">Updates/News</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="giftModal">
+            <span class="menu-ico">🎁</span><span data-i18n="menu_gift">Gift / Bonus</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="membershipModal">
+            <span class="menu-ico">👑</span><span data-i18n="menu_membership">Membership</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="chatModal">
+            <span class="menu-ico">💬</span><span data-i18n="menu_chat">Chat with us</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="aboutModal">
+            <span class="menu-ico">ℹ️</span><span data-i18n="menu_about">About Us</span>
+          </button>
+          <button type="button" class="menu-item-btn" data-modal="feedbackModal">
+            <span class="menu-ico">⭐</span><span data-i18n="menu_feedback">Feedback</span>
+          </button>
+        </nav>
+
+        <!-- Compact Quick TON Deposit Button below menu -->
+        <button type="button" id="sidebarTonBtn" class="sidebar-ton-cta">
+          <span>💎</span> <span data-i18n="add_ton">Deposit / TON</span>
+        </button>
+      </aside>
+
+      <!-- CENTER GAME STAGE -->
+      <main class="game-stage">
+        <!-- Mobile Compact Top Header -->
+        <div class="mobile-bar">
+          <button type="button" id="mobileMenuBtn" class="mobile-icon-btn" aria-label="Open menu">☰</button>
+          <span class="mobile-bal-pill" id="mobileBalBtn">₹<strong id="mobileBalVal">0</strong></span>
+          <span class="mobile-live-tag"><span class="live-dot"></span>LIVE</span>
+        </div>
+
+        <!-- Wood Plank Header Banner (Matching PDF) -->
+        <div class="wood-banner">
+          <div class="wood-nail left"></div>
+          <img src="/assets/squirrel-hero.png" alt="" class="banner-squirrel flip" aria-hidden="true" />
+          <div class="wood-title">SQUARREL</div>
+          <img src="/assets/squirrel-hero.png" alt="" class="banner-squirrel" aria-hidden="true" />
+          <div class="wood-nail right"></div>
+        </div>
+
+        <!-- Dual Game Boards: 5X and 20X -->
+        <div class="boards-row">
+          <!-- 5X BOARD -->
+          <div class="board-column">
+            <div class="board-frame">
+              <img src="/assets/squirrel-peek.png" alt="" class="peek-squirrel" aria-hidden="true" />
+              <div class="board-header-title">5X</div>
+              <div id="grid5x" class="number-grid" data-mult="5"></div>
+            </div>
+            <button type="button" id="bet5xBtn" class="bet-action-btn" data-i18n="bet_5x">BET 5X</button>
+            <div id="sel5xSummary" class="selection-summary">Tap numbers to select</div>
+          </div>
+
+          <!-- 20X BOARD -->
+          <div class="board-column">
+            <div class="board-frame">
+              <img src="/assets/squirrel-peek.png" alt="" class="peek-squirrel" aria-hidden="true" />
+              <div class="board-header-title">20X</div>
+              <div id="grid20x" class="number-grid" data-mult="20"></div>
+            </div>
+            <button type="button" id="bet20xBtn" class="bet-action-btn" data-i18n="bet_20x">BET 20X</button>
+            <div id="sel20xSummary" class="selection-summary">Tap numbers to select</div>
+          </div>
+        </div>
+
+        <!-- Controls Row: Time Remaining | Bid Amount | Period (Matching PDF) -->
+        <div class="controls-bar">
+          <div class="timer-block">
+            <div class="control-label" data-i18n="time_remaining">Time remaining</div>
+            <div id="timerDigits" class="flip-clock">
+              <span class="digit-box">0</span>
+              <span class="digit-box">0</span>
+              <span class="clock-colon">:</span>
+              <span class="digit-box">3</span>
+              <span class="digit-box">0</span>
+            </div>
+          </div>
+
+          <div class="bid-block">
+            <label for="bidAmountInput" class="control-label bid-label" data-i18n="bid_amount">Bid Amount</label>
+            <div class="bid-input-pill">
+              <span class="rupee-sym">₹</span>
+              <input id="bidAmountInput" type="number" min="1" max="100000" step="1" value="50" inputmode="numeric" />
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-amt="10">10</button>
+              <button type="button" class="chip-btn active" data-amt="50">50</button>
+              <button type="button" class="chip-btn" data-amt="100">100</button>
+              <button type="button" class="chip-btn" data-amt="500">500</button>
+              <button type="button" class="chip-btn" data-amt="1000">1K</button>
+            </div>
+          </div>
+
+          <div class="period-block">
+            <div class="control-label" data-i18n="period">Period</div>
+            <div id="periodDigits" class="period-boxes"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT LIVE RAIL (Matches PDF •LIVE Column) -->
+      <aside class="live-rail">
+        <div class="live-badge-header">
+          <span class="live-dot"></span>
+          <span data-i18n="live">LIVE</span>
+        </div>
+
+        <div class="live-stat-card">
+          <div class="mini-label">Active Pool</div>
+          <div id="livePoolAmount" class="mini-val">₹0</div>
+          <div id="livePoolBets" class="mini-sub">0 bets placed</div>
+        </div>
+
+        <div class="live-stat-card reserve-card">
+          <div class="mini-label">Payout Reserve</div>
+          <div id="liveReserveAmount" class="mini-val green">₹15,000</div>
+          <div id="liveTonSplitSub" class="mini-sub">30% kept • 70% TON</div>
+        </div>
+
+        <div class="live-stat-card">
+          <div class="mini-label">Last Opened</div>
+          <div id="liveLastBallWrap" class="last-opened-wrap">
+            <span class="mini-ball ball-blue">--</span>
+          </div>
+        </div>
+
+        <div class="recent-balls-card">
+          <div class="mini-label">Recent Winners</div>
+          <div id="recentBallsList" class="recent-balls-grid"></div>
+        </div>
+
+        <button type="button" id="liveDepositBtn" class="live-ton-btn">
+          ✈️ Buy TON / Pay
+        </button>
+
+        <button type="button" id="liveDrawNowBtn" class="live-draw-btn" title="Force settle current round for instant testing">
+          ⚡ Draw Now
+        </button>
+
+        <div class="my-bets-mini-card">
+          <div class="mini-label">My Round Picks</div>
+          <div id="myActiveBetsList" class="my-bets-list">
+            <div class="empty-mini">No bets this round</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM RESULTS LEDGER TABLE (Matching PDF Exact 4 Columns) -->
+    <section class="ledger-section">
+      <div class="ledger-toolbar">
+        <div class="ledger-filters">
+          <button type="button" class="filter-pill active" data-filter="all">All Rounds</button>
+          <button type="button" class="filter-pill" data-filter="winners">Winners Only</button>
+          <button type="button" class="filter-pill" data-filter="mine">My History</button>
+        </div>
+        <span class="ledger-note">Single number opens every round • Least-selected resolver (SQLite live)</span>
+      </div>
+      <div class="ledger-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th data-i18n="col_account_id">ACCOUNT ID</th>
+              <th data-i18n="col_win_number">Win Number</th>
+              <th data-i18n="col_win_amount">Win Amount</th>
+              <th data-i18n="col_mult">5X / 20X</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- MODALS (All 9 Sidebar Pages + Wallet/TON + Edit Profile + Forgot PW)   -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- WALLET / TELEGRAM TON PAYMENT API MODAL -->
+  <div id="walletModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>💎 Wallet &amp; Telegram TON Payment API</h2>
+        <button type="button" class="modal-close" data-close="walletModal">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" class="mtab active" data-wtab="deposit">Deposit → TON Split</button>
+        <button type="button" class="mtab" data-wtab="withdraw">Withdraw</button>
+        <button type="button" class="mtab" data-wtab="treasury">Treasury &amp; Orders</button>
+      </div>
+
+      <div id="wtab-deposit" class="wtab-panel">
+        <div class="split-banner">
+          <div class="split-item ton">
+            <span class="split-pct" id="modalTonPct">70%</span>
+            <span class="split-desc">Routed to Telegram TON Coin Purchase Order</span>
+          </div>
+          <div class="split-arrow">⇄</div>
+          <div class="split-item reserve">
+            <span class="split-pct" id="modalReservePct">30%</span>
+            <span class="split-desc">Retained In-App for Winner Payout Reserve</span>
+          </div>
+        </div>
+
+        <form id="depositForm" class="modal-form">
+          <div class="form-row-2">
+            <label class="field">
+              <span>Deposit Amount (₹)</span>
+              <input id="depositAmount" type="number" min="10" max="1000000" value="500" required />
+            </label>
+            <label class="field">
+              <span>Payment Method</span>
+              <select id="depositMethod">
+                <option value="UPI / Telegram TON">UPI → Telegram TON Bridge</option>
+                <option value="TON Wallet Transfer">TON Wallet Transfer</option>
+                <option value="Card / Demo Pay">Card / Instant Demo Pay</option>
+              </select>
+            </label>
+          </div>
+          <div class="quick-chips wide-chips">
+            <button type="button" class="dep-chip" data-amt="100">₹100</button>
+            <button type="button" class="dep-chip" data-amt="500">₹500</button>
+            <button type="button" class="dep-chip" data-amt="1000">₹1,000</button>
+            <button type="button" class="dep-chip" data-amt="2500">₹2,500</button>
+            <button type="button" class="dep-chip" data-amt="5000">₹5,000</button>
+          </div>
+          <label class="field">
+            <span>Your TON Wallet Address (optional)</span>
+            <input id="depositTonWallet" type="text" placeholder="EQ... or UQ... (saved to your profile)" />
+          </label>
+          <div id="depositPreview" class="calc-preview"></div>
+          <button type="submit" class="primary-btn full">✈️ Pay &amp; Queue Telegram TON Order</button>
+        </form>
+        <div id="depositReceipt" class="receipt-box hidden"></div>
+      </div>
+
+      <div id="wtab-withdraw" class="wtab-panel hidden">
+        <form id="withdrawForm" class="modal-form">
+          <label class="field">
+            <span>Withdrawal Amount (₹, min ₹50)</span>
+            <input id="withdrawAmount" type="number" min="50" value="200" required />
+          </label>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Destination</span>
+              <select id="withdrawType">
+                <option value="TON Wallet">TON Wallet (Telegram)</option>
+                <option value="UPI ID">UPI ID</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Wallet Address / UPI ID</span>
+              <input id="withdrawDest" type="text" placeholder="UQ... or name@upi" required />
+            </label>
+          </div>
+          <button type="submit" class="primary-btn full">Request Payout</button>
+        </form>
+        <div id="withdrawHistory" class="list-stack"></div>
+      </div>
+
+      <div id="wtab-treasury" class="wtab-panel hidden">
+        <div id="treasuryStatsGrid" class="stats-grid-4"></div>
+        <form id="treasuryConfigForm" class="config-box">
+          <h4>Configure Payment Split API</h4>
+          <div class="form-row-3">
+            <label class="field">
+              <span>Telegram TON %</span>
+              <input id="cfgTonPct" type="number" min="0" max="95" step="1" value="70" />
+            </label>
+            <label class="field">
+              <span>1 TON Price (₹)</span>
+              <input id="cfgTonRate" type="number" min="1" step="1" value="480" />
+            </label>
+            <label class="field">
+              <span>Telegram Bot</span>
+              <input id="cfgBotUser" type="text" value="@SquarrelTonBot" />
+            </label>
+          </div>
+          <button type="submit" class="secondary-btn">Save Split Settings</button>
+        </form>
+        <h4 class="sub-heading">Recent Telegram TON Purchase Orders (SQLite)</h4>
+        <div id="tonOrdersList" class="table-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editProfileModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>✏️ Edit Profile</h2>
+        <button type="button" class="modal-close" data-close="editProfileModal">✕</button>
+      </div>
+      <form id="editProfileForm" class="modal-form">
+        <label class="field">
+          <span>Display User Name</span>
+          <input id="editUsername" type="text" maxlength="24" required />
+        </label>
+        <label class="field">
+          <span>Avatar Mascot</span>
+          <div id="avatarEmojiPicker" class="emoji-picker"></div>
+        </label>
+        <label class="field">
+          <span>Avatar Background</span>
+          <div id="avatarColorPicker" class="color-picker"></div>
+        </label>
+        <label class="field">
+          <span>TON Wallet Address</span>
+          <input id="editTonWallet" type="text" placeholder="EQ... or UQ..." />
+        </label>
+        <button type="submit" class="primary-btn full">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="forgotModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🔐 Recover Password</h2>
+        <button type="button" class="modal-close" data-close="forgotModal">✕</button>
+      </div>
+      <form id="forgotRequestForm" class="modal-form">
+        <label class="field">
+          <span>Registered Phone or Email</span>
+          <input id="forgotContact" type="text" placeholder="9999999999 or you@example.com" required />
+        </label>
+        <button type="submit" class="primary-btn full">Generate Recovery Code</button>
+      </form>
+      <div id="forgotCodePreview" class="receipt-box hidden"></div>
+      <form id="forgotResetForm" class="modal-form hidden">
+        <label class="field">
+          <span>6-Digit Recovery Code</span>
+          <input id="resetCodeInput" type="text" maxlength="6" required />
+        </label>
+        <label class="field">
+          <span>New Password</span>
+          <input id="resetNewPassword" type="password" minlength="6" required />
+        </label>
+        <button type="submit" class="primary-btn full">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1. CUSTOMIZATION MODAL -->
+  <div id="customizationModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎨 Customization</h2>
+        <button type="button" class="modal-close" data-close="customizationModal">✕</button>
+      </div>
+      <div class="modal-body-stack">
+        <div class="setting-group">
+          <h4>Arena Theme</h4>
+          <div class="theme-cards">
+            <button type="button" class="theme-card" data-theme="classic">
+              <span class="swatch swatch-classic"></span><strong>Classic Squirrel</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme="forest">
+              <span class="swatch swatch-forest"></span><strong>Forest Night</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme="gold">
+              <span class="swatch swatch-gold"></span><strong>Golden Acorn</strong>
+            </button>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>🔊 Sound Effects (Click / Bet / Win)</span>
+          <input id="toggleSound" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>✨ Board Glow &amp; Reveal Animations</span>
+          <input id="toggleAnim" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>📱 Compact Android Touch Mode</span>
+          <input id="toggleCompact" type="checkbox" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ACCOUNT INFO MODAL -->
+  <div id="accountInfoModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>👤 Account Info</h2>
+        <button type="button" class="modal-close" data-close="accountInfoModal">✕</button>
+      </div>
+      <div id="accountSummaryGrid" class="stats-grid-4"></div>
+      <div id="accountDetailRows" class="info-list"></div>
+      <h4 class="sub-heading">Recent Wallet Transactions (SQLite)</h4>
+      <div id="accountTxList" class="table-scroll"></div>
+    </div>
+  </div>
+
+  <!-- 3. LANGUAGE MODAL -->
+  <div id="languageModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🌐 Language</h2>
+        <button type="button" class="modal-close" data-close="languageModal">✕</button>
+      </div>
+      <div class="lang-grid">
+        <button type="button" class="lang-card" data-lang="en">
+          <span class="lang-flag">🇬🇧</span>
+          <strong>English</strong>
+          <small>Default interface</small>
+        </button>
+        <button type="button" class="lang-card" data-lang="hi">
+          <span class="lang-flag">🇮🇳</span>
+          <strong>हिन्दी (Hindi)</strong>
+          <small>संपूर्ण हिंदी इंटरफ़ेस</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. UPDATES / NEWS MODAL -->
+  <div id="updatesModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>📰 Updates / News &amp; Number Frequency</h2>
+        <button type="button" class="modal-close" data-close="updatesModal">✕</button>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <strong>Winning Number Hits (Last 50 Settled Rounds)</strong>
+          <span class="tag-pill">Least-Selected Engine</span>
+        </div>
+        <canvas id="freqChart" height="160"></canvas>
+      </div>
+      <div id="newsList" class="list-stack"></div>
+    </div>
+  </div>
+
+  <!-- 5. GIFT / BONUS MODAL -->
+  <div id="giftModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎁 Gift / Bonus</h2>
+        <button type="button" class="modal-close" data-close="giftModal">✕</button>
+      </div>
+      <div class="bonus-banner">
+        <div>
+          <strong>Daily Acorn Check-in</strong>
+          <div class="mini-sub">Claim free credits every day (scales with VIP tier!)</div>
+        </div>
+        <button type="button" id="claimCheckinBtn" class="primary-btn">Claim</button>
+      </div>
+      <div class="referral-box">
+        <div class="mini-label">Your Sign in Code (Referral)</div>
+        <div class="ref-code-row">
+          <code id="myRefCode">SQXXXXXX</code>
+          <button type="button" id="copyRefBtn" class="secondary-btn">Copy</button>
+        </div>
+        <div class="mini-sub">Friends get +₹150 extra starter credits; you earn +₹100! Total invited: <strong id="myRefCount">0</strong></div>
+      </div>
+      <form id="redeemPromoForm" class="inline-form">
+        <input id="promoInput" type="text" placeholder="Enter gift code (e.g. SQUARREL2026)" required />
+        <button type="submit" class="primary-btn">Redeem</button>
+      </form>
+      <div id="promoCodesList" class="list-stack"></div>
+    </div>
+  </div>
+
+  <!-- 6. MEMBERSHIP MODAL -->
+  <div id="membershipModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>👑 Membership Tiers</h2>
+        <button type="button" class="modal-close" data-close="membershipModal">✕</button>
+      </div>
+      <div id="membershipContent" class="modal-body-stack"></div>
+    </div>
+  </div>
+
+  <!-- 7. CHAT WITH US MODAL -->
+  <div id="chatModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>💬 Chat with us</h2>
+        <button type="button" class="modal-close" data-close="chatModal">✕</button>
+      </div>
+      <div id="chatMessagesBox" class="chat-box"></div>
+      <form id="chatForm" class="inline-form">
+        <input id="chatInput" type="text" placeholder="Ask about TON, rounds, bonus..." maxlength="400" required />
+        <button type="submit" class="primary-btn">Send</button>
+      </form>
+      <div class="telegram-support-row">
+        <a id="tgSupportLink" href="https://t.me/SquarrelTonBot" target="_blank" rel="noopener noreferrer" class="tg-link-btn">
+          ✈️ Open Telegram TON Bot Support
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. ABOUT US MODAL -->
+  <div id="aboutModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>ℹ️ About SQUARREL</h2>
+        <button type="button" class="modal-close" data-close="aboutModal">✕</button>
+      </div>
+      <div class="about-body">
+        <div class="about-hero-row">
+          <img src="/assets/squirrel-hero.png" alt="SQUARREL" class="about-mascot" />
+          <div>
+            <h3>SQUARREL Live Arena</h3>
+            <p>Built with Python, SQLite, and Vanilla JavaScript exclusively for <strong>Android</strong> and <strong>Windows</strong>.</p>
+          </div>
+        </div>
+        <div class="about-grid">
+          <div class="about-tile">
+            <strong>🎯 Dual Multiplier Boards</strong>
+            <p>Choose any numbers 01–25 on either the <strong>5X</strong> board or <strong>20X</strong> board each 30-second period.</p>
+          </div>
+          <div class="about-tile">
+            <strong>🧮 Least-Selected Engine</strong>
+            <p>Each round settles strictly <strong>one</strong> winning number from SQLite: the least-selected (or unselected) number across combined 5X &amp; 20X picks wins.</p>
+          </div>
+          <div class="about-tile">
+            <strong>💎 Telegram TON Payment API</strong>
+            <p>Deposits split transparently between Telegram TON coin purchase orders (default 70%) and the in-app winner payout reserve (default 30%).</p>
+          </div>
+          <div class="about-tile">
+            <strong>💾 SQLite Persistence</strong>
+            <p>Users, sessions, bets, winning rounds, TON orders, chat, gifts, and feedback all persist in WAL-mode SQLite.</p>
+          </div>
+        </div>
+        <p class="disclaimer-note">
+          <strong>Simulation Mode Notice:</strong> Payment &amp; Telegram TON orders run in safe local simulation mode until live <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code> environment variables are configured.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. FEEDBACK MODAL -->
+  <div id="feedbackModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⭐ Feedback</h2>
+        <button type="button" class="modal-close" data-close="feedbackModal">✕</button>
+      </div>
+      <form id="feedbackForm" class="modal-form">
+        <div class="field">
+          <span>Rate your experience</span>
+          <div id="starRatingRow" class="star-row">
+            <button type="button" class="star-btn active" data-star="1">★</button>
+            <button type="button" class="star-btn active" data-star="2">★</button>
+            <button type="button" class="star-btn active" data-star="3">★</button>
+            <button type="button" class="star-btn active" data-star="4">★</button>
+            <button type="button" class="star-btn active" data-star="5">★</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Category</span>
+          <select id="feedbackCategory">
+            <option value="Gameplay">Gameplay (5X / 20X)</option>
+            <option value="Design">Design &amp; Mobile Touch</option>
+            <option value="Payments">Payments &amp; Telegram TON</option>
+            <option value="General">General</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Your Message</span>
+          <textarea id="feedbackMessage" rows="3" placeholder="Tell us what you love or what we should improve..." required></textarea>
+        </label>
+        <button type="submit" class="primary-btn full">Submit Feedback</button>
+      </form>
+      <div id="feedbackHistory" class="list-stack"></div>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

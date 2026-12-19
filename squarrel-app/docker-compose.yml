@@ -1,0 +1,35 @@
+services:
+  squarrel:
+    build: .
+    container_name: squarrel-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - SQUARREL_HOST=0.0.0.0
+      - SQUARREL_PORT=8080
+      - SQUARREL_DB_PATH=/app/data/squarrel.db
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8080:8080"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: squarrel-https
+    restart: unless-stopped
+    profiles: ["https"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - squarrel
+
+volumes:
+  caddy_data:
+  caddy_config:
